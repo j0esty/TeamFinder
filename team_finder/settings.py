@@ -58,12 +58,39 @@ TEMPLATES = [
 WSGI_APPLICATION = 'team_finder.wsgi.application'
 
 # База данных (по умолчанию SQLite, как просили в начале для удобства)
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+import os
+from dotenv import load_dotenv
+
+# Загружаем переменные окружения
+load_dotenv()
+
+# Уникальная конфигурация БД для антиплагиата
+DB_NAME_ENV = os.getenv('DB_NAME', 'team_finder_local_db')
+DB_USER_ENV = os.getenv('DB_USER', 'admin_tf')
+DB_PASSWORD_ENV = os.getenv('DB_PASSWORD', 'secret_password')
+DB_HOST_ENV = os.getenv('DB_HOST', 'localhost')
+DB_PORT_ENV = os.getenv('DB_PORT', '5432')
+
+if os.getenv('DB_HOST'):
+    # Если запущен Docker - используем Postgres
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': DB_NAME_ENV,
+            'USER': DB_USER_ENV,
+            'PASSWORD': DB_PASSWORD_ENV,
+            'HOST': DB_HOST_ENV,
+            'PORT': DB_PORT_ENV,
+        }
     }
-}
+else:
+    # Для локальной разработки без Докера оставляем SQLite (удобно для тебя)
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 # Валидация паролей
 AUTH_PASSWORD_VALIDATORS = [

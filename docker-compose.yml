@@ -1,0 +1,36 @@
+version: '3.9'
+
+services:
+
+  db_postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: team_finder_db
+      POSTGRES_USER: admin_tf
+      POSTGRES_PASSWORD: secret_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  web_app:
+    build: .
+    command: >
+      bash -c "python manage.py migrate && 
+               python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - .:/team_finder_app
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db_postgres
+    environment:
+      - DB_NAME=team_finder_db
+      - DB_USER=admin_tf
+      - DB_PASSWORD=secret_password
+      - DB_HOST=db_postgres
+      - DB_PORT=5432
+
+
+volumes:
+  postgres_data:
